@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>Controle ZDP • Fire TV</title>
+<style>
+:root{--yellow:#ffc400;--black:#090909;--panel:rgba(8,8,8,.88)}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:manipulation}
+.app{height:100svh;max-width:560px;margin:auto;position:relative;overflow:hidden;background:#161616;display:flex;flex-direction:column}
+.wall{position:fixed;inset:0;max-width:560px;margin:auto;background:
+linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.35) 38%,rgba(0,0,0,.82) 75%,#050505 100%),
+url('/fundo-zdp.png') center 15%/cover no-repeat;z-index:0}
+.content{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,.9vh,9px);padding:clamp(6px,1.2vh,12px) 12px clamp(6px,1.2vh,12px);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--panel);border:1px solid #555;border-radius:14px;padding:6px 10px;box-shadow:0 3px 14px #000}
+.brand{font-weight:900;letter-spacing:1px;font-size:clamp(15px,2.6vh,20px)}
+.status{font-size:clamp(9px,1.5vh,12px);color:#ddd}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#777;margin-right:5px}
+.dot.on{background:#20e56b;box-shadow:0 0 8px #20e56b}
+.top .btn{min-height:clamp(30px,4.6vh,42px);padding:4px 11px;font-size:18px;border-radius:12px}
+.hero{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.orb-wrap{border:0;background:transparent;padding:0;margin:0;color:inherit;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,10px);cursor:pointer;font-family:inherit;touch-action:manipulation}
+.orb{position:relative;width:clamp(76px,min(17vh,24vw),132px);height:clamp(76px,min(17vh,24vw),132px);border-radius:50%;border:2px solid var(--yellow);background:radial-gradient(circle at 35% 30%,#fff0a8,#ffc400 38%,#a35a00 72%,#1a0d00);box-shadow:0 0 20px rgba(255,196,0,.5),inset 0 0 16px #0008;display:flex;align-items:center;justify-content:center;font-weight:1000;font-style:italic;font-size:clamp(17px,3.4vh,26px);color:#241200;text-shadow:0 1px 0 #fff6;animation:orbPulse 2.6s ease-in-out infinite}
+.orb::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,196,0,.45);animation:orbRing 2.6s ease-out infinite}
+.orb.listening{animation:orbPulse .85s ease-in-out infinite;box-shadow:0 0 34px var(--yellow),inset 0 0 16px #0008}
+.orb.listening::after{animation:orbRing .85s ease-out infinite}
+.voice-caption{font-size:clamp(10px,1.7vh,13px);color:#f2f2f2;text-align:center;text-shadow:0 2px 3px #000;max-width:100%;min-height:1.25em;padding:0 6px}
+@keyframes orbPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.18)}}
+@keyframes orbRing{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.row{display:flex;gap:8px;align-items:stretch;flex-shrink:0;margin:0}
+.btn{border:1px solid #888;border-bottom:3px solid #555;border-radius:14px;background:linear-gradient(#292929,#080808);color:white;min-height:clamp(40px,6.4vh,56px);padding:5px 6px;font-weight:800;font-size:clamp(10px,1.7vh,14px);box-shadow:0 3px 8px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.96);border-color:var(--yellow)}
+.btn.yellow{border:2px solid var(--yellow)}
+.btn.pluto{border:2px solid #ff8a00;background:linear-gradient(#2a1500,#080808)}
+.btn.red{background:linear-gradient(#f33,#9c0000);border-color:#ffb3b3}
+.btn .ico{font-size:clamp(17px,3vh,25px);line-height:1}
+.btn small{font-size:clamp(8px,1.3vh,11px);color:#ccc;font-weight:500}
+.flex{flex:1}
+.side{width:clamp(56px,17vw,76px);flex-shrink:0}
+.vol{width:clamp(62px,19vw,78px)}
+.dpad{width:clamp(112px,min(37vh,40vw),230px);height:clamp(112px,min(37vh,40vw),230px);max-height:230px;max-width:230px;flex-shrink:0;margin:auto;border:3px solid var(--yellow);border-radius:50%;background:radial-gradient(circle,#333 0 30%,#090909 31%);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:8px;box-shadow:0 5px 16px #000}
+.dpad button{border:0;background:transparent;color:#fff;font-size:clamp(19px,3vh,27px);font-weight:bold}
+.dpad .ok{border-radius:50%;background:linear-gradient(#333,#080808);border:1px solid #666;font-size:clamp(15px,2.5vh,21px)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-shrink:0}
+.apps .btn{font-size:clamp(9px,1.5vh,12px);min-height:clamp(42px,6.4vh,60px)}
+.apps .ico{font-size:clamp(16px,2.6vh,20px)}
+.footer{flex-shrink:0;border:2px solid #333;border-radius:13px;background:#050505;padding:5px;text-align:center;box-shadow:0 3px 12px #000}
+.footer strong{font-size:clamp(18px,3vh,28px);font-style:italic;letter-spacing:4px;color:#fff;text-shadow:2px 2px var(--yellow)}
+.stripe{height:5px;margin:5px -2px 0;background:repeating-linear-gradient(135deg,#ffca00 0 10px,#111 10px 20px)}
+.note{display:none;font-size:10px;color:#ddd;text-align:center;margin-top:5px}
+.modal{position:fixed;inset:0;background:#000b;z-index:5;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.dialog{width:100%;max-width:420px;background:#171717;border:1px solid var(--yellow);border-radius:18px;padding:18px;box-shadow:0 10px 30px #000}
+.dialog input{width:100%;padding:13px;border-radius:10px;border:1px solid #777;background:#050505;color:white;font-size:16px;margin:8px 0}
+.dialog button{width:100%;margin-top:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;background:#111;border:1px solid var(--yellow);border-radius:12px;padding:11px 16px;font-size:13px;max-width:90%;display:none}
+.toast.show{display:block}
+@media(min-height:780px){.note{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="wall"></div>
+<main class="content">
+  <header class="top">
+    <div><div class="status"><span id="dot" class="dot"></span><span id="status">Desconectado • Fire TV Stick</span></div><div class="status" id="iplabel">Conecte pelo IP do Fire TV</div></div>
+    <div class="brand">PHILIPS</div>
+    <button class="btn" onclick="pasteIp()" aria-label="Colar IP e conectar" title="Colar IP e conectar">📋</button>
+    <button class="btn" onclick="showConnect()" aria-label="Configurações">⚙</button>
+  </header>
+  <section class="hero" aria-label="Assistente de voz ZDP">
+    <button class="orb-wrap" id="orbWrap" onclick="toggleListen()" aria-label="Ativar assistente de voz">
+      <span class="orb" id="orb">ZDP</span>
+      <span class="voice-caption" id="voiceCaption">Toque para falar • assistente ZDP</span>
+    </button>
+  </section>
+
+  <div class="row">
+    <button class="btn red flex" onclick="key('power')"><span class="ico">⏻</span>Ligar / desligar<small>pode depender do HDMI-CEC</small></button>
+    <button class="btn yellow flex" onclick="key('mute')"><span class="ico">🔇</span>Mudo</button>
+  </div>
+  <div class="row">
+    <button class="btn yellow vol" onclick="key('volup')"><span class="ico">🔊＋</span>Volume +</button>
+    <div class="dpad" aria-label="Navegação">
+      <span></span><button onclick="key('up')">▲</button><span></span>
+      <button onclick="key('left')">◀</button><button class="ok" onclick="key('ok')">OK</button><button onclick="key('right')">▶</button>
+      <span></span><button onclick="key('down')">▼</button><span></span>
+    </div>
+    <button class="btn yellow vol" onclick="key('voldown')"><span class="ico">🔉－</span>Volume −</button>
+  </div>
+  <div class="row">
+    <button class="btn flex" onclick="key('back')"><span class="ico">↶</span>Voltar</button>
+    <button class="btn flex" onclick="key('home')"><span class="ico">⌂</span>Início</button>
+    <button class="btn flex" onclick="key('menu')"><span class="ico">☰</span>Menu</button>
+  </div>
+  <div class="apps">
+    <button class="btn yellow" onclick="launch('netflix')"><span class="ico" style="color:#f22">N</span>Netflix</button>
+    <button class="btn yellow" onclick="launch('youtube')"><span class="ico" style="color:#f33">▶</span>YouTube</button>
+    <button class="btn yellow" onclick="launch('prime')"><span class="ico" style="color:#39c">prime</span>Prime Video</button>
+    <button class="btn yellow" onclick="launch('disney')"><span class="ico" style="color:#8ac">✦</span>Disney+</button>
+  </div>
+  <div class="row">
+    <button class="btn pluto flex" onclick="openPluto()"><span class="ico" style="color:#ff8a00">▶</span>Pluto TV<small>TV ao vivo</small></button>
+    <button class="btn flex" onclick="showText()"><span class="ico">⌨</span>Pesquisar</button>
+    <button class="btn flex" onclick="key('playpause')"><span class="ico">⏯</span>Play / pause</button>
+  </div>
+  <div class="footer"><strong>ZDP</strong><div class="stripe"></div></div>
+  <div class="note">Controle ZDP • Philips + Amazon Fire TV Stick • Wi‑Fi</div>
+</main>
+</div>
+
+<div class="modal" id="connectModal"><div class="dialog">
+  <h3>Conectar ao Fire TV Stick</h3>
+  <p style="font-size:13px;color:#ccc">Digite o IP exibido em Configurações → Meu Fire TV → Sobre → Rede. A Depuração ADB precisa estar ativada.</p>
+  <input id="ip" placeholder="Ex.: 192.168.1.50" inputmode="decimal">
+  <button class="btn" onclick="pasteIp()">📋 Colar IP da área de transferência</button>
+  <button class="btn yellow" onclick="connect()">Conectar</button>
+  <button class="btn" onclick="hideModals()">Fechar</button>
+</div></div>
+<div class="modal" id="textModal"><div class="dialog">
+  <h3>Digitar na TV</h3><input id="typed" placeholder="Digite sua pesquisa">
+  <button class="btn yellow" onclick="sendText()">Enviar texto</button><button class="btn" onclick="hideModals()">Fechar</button>
+</div></div>
+<div id="toast" class="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let CONFIG_IP='192.168.3.10'; // IP fixo (sincronizado com /api/config)
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+async function post(url,data){try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json()}catch(e){return {ok:false,message:'Servidor não está rodando no Termux.'}}}
+async function key(k){let r=await post('/api/key',{key:k});if(!r.ok)toast(r.message||'Falha no comando')}
+async function openApp(name){let r=await post('/api/app',{app:name});toast(r.message||'Comando enviado');return r}
+async function launch(app){return openApp(app)}
+async function openPluto(){let r=await post('/api/url',{url:'https://pluto.tv/br/watch/live-tv/'});toast(r.message||'Comando enviado')}
+
+/* Assistente de voz ZDP */
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null,listening=false,voiceHandled=false,captionTimer=null;
+function setCaption(t){$('voiceCaption').textContent=t}
+function setOrb(on){$('orb').classList.toggle('listening',on)}
+function toggleListen(){if(listening){if(rec)rec.stop();return}startListen()}
+function startListen(){
+  if(!SpeechRecognition){toast('Reconhecimento de voz não disponível neste navegador');return}
+  try{
+    rec=new SpeechRecognition();
+    rec.lang='pt-BR';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+    voiceHandled=false;
+    rec.onstart=()=>{listening=true;setOrb(true);setCaption('Ouvindo...')};
+    rec.onresult=e=>{
+      let txt='';
+      for(let i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+      txt=txt.trim();setCaption(txt||'Ouvindo...');
+      if(e.results[e.results.length-1].isFinal&&txt){voiceHandled=true;handleVoice(txt)}
+    };
+    rec.onerror=e=>{listening=false;setOrb(false);setCaption('Não consegui ouvir • toque para tentar');if(e.error!=='no-speech')toast('Erro no microfone: '+e.error)};
+    rec.onend=()=>{listening=false;setOrb(false);if(!voiceHandled)setCaption('Toque para falar • assistente ZDP')};
+    rec.start();
+  }catch(err){toast('Não foi possível iniciar a escuta')}
+}
+function normVoice(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+function speakText(text,onDone){
+  try{
+    if(!window.speechSynthesis){if(onDone)setTimeout(onDone,700);return}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='pt-BR';u.rate=1.05;u.pitch=1.1;
+    let done=false;
+    const finish=()=>{if(done)return;done=true;if(onDone)onDone()};
+    u.onend=finish;u.onerror=finish;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    // Em alguns navegadores o onend não dispara; garante o andamento da fala.
+    setTimeout(finish,Math.max(1000,text.length*95+700));
+  }catch(e){if(onDone)setTimeout(onDone,700)}
+}
+function speakStep(text){return new Promise(res=>speakText(text,res))}
+function voiceDone(raw){
+  setCaption('Comando executado');
+  clearTimeout(captionTimer);
+  captionTimer=setTimeout(()=>setCaption('Toque para falar • assistente ZDP'),1800);
+}
+async function announceAndRun(raw,description,action){
+  toast('Comando: '+raw);
+  setCaption('Claro, meu operador');
+  await speakStep('Claro, meu operador');
+  setCaption(description);
+  await speakStep(description);
+  action();
+  voiceDone(raw);
+}
+function handleVoice(raw){
+  const t=normVoice(raw);
+  const has=(...w)=>w.some(x=>t.includes(x));
+  let action=null,description='';
+  if(has('desligar')){action=()=>key('power');description='Desligando a TV'}
+  else if(has('ligar','liga')){action=()=>key('power');description='Ligando a TV'}
+  else if(has('mudo','mutar','sem som','silencio')){action=()=>key('mute');description='Ativando o mudo'}
+  else if(has('volume mais','mais volume','aumenta o volume','aumentar volume','volume up')){action=()=>key('volup');description='Aumentando o volume'}
+  else if(has('volume menos','menos volume','diminui o volume','diminuir volume','volume down')){action=()=>key('voldown');description='Diminuindo o volume'}
+  else if(has('para cima','pra cima','acima','cima')){action=()=>key('up');description='Indo para cima'}
+  else if(has('para baixo','pra baixo','abaixo','baixo')){action=()=>key('down');description='Indo para baixo'}
+  else if(has('esquerda')){action=()=>key('left');description='Indo para a esquerda'}
+  else if(has('direita')){action=()=>key('right');description='Indo para a direita'}
+  else if(has('confirmar','selecionar','ok')){action=()=>key('ok');description='Selecionando'}
+  else if(has('voltar','back')){action=()=>key('back');description='Voltando'}
+  else if(has('inicio','home','tela inicial')){action=()=>key('home');description='Indo para o início'}
+  else if(has('menu')){action=()=>key('menu');description='Abrindo o menu'}
+  else if(has('play','pausa','pausar')){action=()=>key('playpause');description='Play ou pausa'}
+  else if(has('pluto','tv ao vivo')){action=openPluto;description='Abrindo Pluto TV'}
+  else if(has('netflix')){action=()=>launch('netflix');description='Abrindo Netflix'}
+  else if(has('youtube')){action=()=>launch('youtube');description='Abrindo YouTube'}
+  else if(has('prime','amazon')){action=()=>launch('prime');description='Abrindo Prime Video'}
+  else if(has('disney')){action=()=>launch('disney');description='Abrindo Disney+'}
+  else if(has('escrever','digitar','pesquisar')){
+    const value=raw.replace(/^(escrever|digitar|pesquisar)\s*/i,'').trim();
+    action=value?()=>post('/api/text',{text:value}).then(r=>toast(r.message||'Texto enviado')):showText;
+    description=value?`Escrevendo: ${value}`:'Abrindo o teclado';
+  }
+  else if(has('abrir','abre','abra','iniciar','inicie','executar')){
+    const name=raw.replace(/^(abrir|abre|abra|iniciar|inicie|executar)\s*/i,'')
+                  .replace(/^(o|a|os|as)\s+/i,'').replace(/\s+(app|aplicativo)$/i,'').trim();
+    if(name){action=()=>openApp(name);description='Abrindo '+name}
+  }
+  if(action)announceAndRun(raw,description,action);
+  else{toast('Comando não reconhecido: '+raw);setCaption('Não entendi: '+raw);clearTimeout(captionTimer);captionTimer=setTimeout(()=>setCaption('Toque para falar • assistente ZDP'),2600)}
+}
+function showConnect(){$('connectModal').classList.add('show')}
+function showText(){$('textModal').classList.add('show');$('typed').focus()}
+function hideModals(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'))}
+async function connectTo(ip,silent){
+  let r=await post('/api/connect',{ip});
+  if(r.ok){$('ip').value=ip;hideModals();await checkStatus()}
+  if(!silent)toast(r.message||'Conexão solicitada');
+  return r;
+}
+async function connect(){await connectTo($('ip').value.trim()||CONFIG_IP,false)}
+async function pasteIp(){
+  let text='';
+  try{if(navigator.clipboard&&navigator.clipboard.readText)text=(await navigator.clipboard.readText()).trim()}catch(e){}
+  const ip=text||CONFIG_IP;
+  if(!text)toast('Não consegui ler a área de transferência; usando o IP fixo');
+  const r=await connectTo(ip,false);
+  if(!r.ok)showConnect();
+}
+async function sendText(){let text=$('typed').value;if(!text)return;let r=await post('/api/text',{text});toast(r.message);hideModals()}
+async function checkStatus(){try{let r=await fetch('/api/status').then(x=>x.json());$('dot').classList.toggle('on',r.connected);$('status').textContent=r.connected?'Conectado • Fire TV Stick':'Desconectado • Fire TV Stick';$('iplabel').textContent=r.device||'Use ⚙ para informar o IP'}catch(e){}}
+async function init(){
+  try{let c=await fetch('/api/config').then(x=>x.json());if(c.ip)CONFIG_IP=c.ip}catch(e){}
+  $('ip').value=CONFIG_IP;
+  await checkStatus();
+  if(!$('dot').classList.contains('on')){
+    let r=await connectTo(CONFIG_IP,true);
+    toast(r.ok?`Conectado ao Fire TV • ${CONFIG_IP}`:`Fire TV não respondeu em ${CONFIG_IP}. Use ⚙ ou 📋 para tentar de novo.`);
+  }
+}
+init();setInterval(checkStatus,5000);
+</script>
+</body>
+</html>
