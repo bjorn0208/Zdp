@@ -129,12 +129,48 @@ url('/fundo-zdp.png') center 15%/cover no-repeat;z-index:0}
 const $=id=>document.getElementById(id);
 let CONFIG_IP='192.168.3.10'; // IP fixo (sincronizado com /api/config)
 const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
+const PHONE_WEB={netflix:'https://www.netflix.com',youtube:'https://www.youtube.com',prime:'https://app.primevideo.com',disney:'https://www.disneyplus.com',pluto:'https://pluto.tv'};
+function phoneIntent(pkg,host,fallback){return `intent://${host}/#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`}
+const PHONE_APPS={
+  netflix:phoneIntent('com.netflix.mediaclient','www.netflix.com',PHONE_WEB.netflix),
+  youtube:phoneIntent('com.google.android.youtube','www.youtube.com',PHONE_WEB.youtube),
+  prime:phoneIntent('com.amazon.amazonvideo.livingroom','app.primevideo.com',PHONE_WEB.prime),
+  disney:phoneIntent('com.disney.disneyplus','www.disneyplus.com',PHONE_WEB.disney),
+  pluto:phoneIntent('tv.pluto.android','pluto.tv',PHONE_WEB.pluto)
+};
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
 async function post(url,data){try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json()}catch(e){return {ok:false,message:'Servidor não está rodando no Termux.'}}}
 async function key(k){let r=await post('/api/key',{key:k});if(!r.ok)toast(r.message||'Falha no comando')}
-async function openApp(name){let r=await post('/api/app',{app:name});toast(r.message||'Comando enviado');return r}
+function phoneAppKey(name){
+  const t=normVoice(name);
+  if(t.includes('pluto'))return 'pluto';
+  if(t.includes('netflix'))return 'netflix';
+  if(t.includes('youtube'))return 'youtube';
+  if(t.includes('prime')||t.includes('amazon'))return 'prime';
+  if(t.includes('disney'))return 'disney';
+  return null;
+}
+function openPhoneApp(key){
+  if(!PHONE_APPS[key])return false;
+  toast('Abrindo no celular...');
+  if(/Android/i.test(navigator.userAgent))window.location.href=PHONE_APPS[key];
+  else window.open(PHONE_WEB[key],'_blank','noopener');
+  return true;
+}
+async function openApp(name){
+  if(!LOCAL){
+    const key=phoneAppKey(name);
+    if(key){openPhoneApp(key);return {ok:true,message:'Abrindo no celular'}}
+    toast('App não disponível para abrir no celular: '+name);
+    return {ok:false,message:'App indisponível no celular'};
+  }
+  let r=await post('/api/app',{app:name});toast(r.message||'Comando enviado');return r;
+}
 async function launch(app){return openApp(app)}
-async function openPluto(){let r=await post('/api/url',{url:'https://pluto.tv/br/watch/live-tv/'});toast(r.message||'Comando enviado')}
+async function openPluto(){
+  if(!LOCAL){openPhoneApp('pluto');return}
+  let r=await post('/api/url',{url:'https://pluto.tv/br/watch/live-tv/'});toast(r.message||'Comando enviado')
+}
 
 /* Assistente de voz ZDP */
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -255,9 +291,9 @@ async function init(){
       toast(r.ok?`Conectado ao Fire TV • ${CONFIG_IP}`:`Fire TV não respondeu em ${CONFIG_IP}. Use ⚙ ou 📋 para tentar de novo.`);
     }
   }else{
-    $('status').textContent='Modo site • interface do controle';
-    $('iplabel').textContent='Para comandar a TV, use o servidor local no Termux';
-    setTimeout(()=>toast('Abra http://127.0.0.1:8765 no celular para controlar a TV'),1200);
+    $('status').textContent='Modo site • apps abrem no celular';
+    $('iplabel').textContent='Para comandar a TV, abra http://127.0.0.1:8765 no celular';
+    setTimeout(()=>toast('No site os apps abrem no celular. Para a TV, use o servidor local no Termux'),1200);
   }
 }
 init();if(LOCAL)setInterval(checkStatus,5000);

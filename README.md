@@ -51,7 +51,7 @@ O repositório está preparado para publicar a interface como site estático em 
 - A pasta `public/` contém somente `index.html` e `fundo-zdp.png`.
 - Não é preciso configurar variáveis de ambiente.
 
-Importante: o Vercel **não acessa a TV da sua rede local**. No endereço do Vercel a interface abre em “modo site” (apenas demonstração); para enviar comandos de verdade, abra `http://127.0.0.1:8765` no Chrome do celular com o `app.py` rodando no Termux. Se o deploy falhar, confira no painel do Vercel se o Framework Preset está como “Other” e o Output Directory como `public` — o `vercel.json` já define isso.
+Importante: o Vercel **não acessa a TV da sua rede local**. No endereço do Vercel a interface abre em “modo site”: os botões de app (Netflix, YouTube, Prime Video, Disney+ e Pluto TV) e os comandos de voz “abrir ...” abrem os aplicativos **no próprio celular** via `intent://`, sem precisar do Termux. Se o app não estiver instalado, o Chrome abre o site do serviço como fallback. Para enviar comandos à TV, abra `http://127.0.0.1:8765` no Chrome do celular com o `app.py` rodando no Termux. Se o deploy falhar, confira no painel do Vercel se o Framework Preset está como “Other” e o Output Directory como `public` — o `vercel.json` já define isso.
 
 ## Estrutura
 - `app.py`: servidor local e ponte ADB (uso no Termux).
