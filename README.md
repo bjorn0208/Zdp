@@ -44,7 +44,17 @@ Controle web local com fundo temático ZDP e comandos enviados ao Fire TV Stick 
 - O servidor escuta apenas em `127.0.0.1` (somente no próprio celular), não fica exposto à rede local.
 - Mantenha o Termux aberto enquanto usa o controle. Para parar, volte ao Termux e pressione `Ctrl+C`.
 
+## Deploy no Vercel
+O repositório está preparado para publicar a interface como site estático em `https://zdp-two.vercel.app/`:
+
+- `vercel.json` força o preset **Other**, sem build, com `outputDirectory: public`.
+- A pasta `public/` contém somente `index.html` e `fundo-zdp.png`.
+- Não é preciso configurar variáveis de ambiente.
+
+Importante: o Vercel **não acessa a TV da sua rede local**. No endereço do Vercel a interface abre em “modo site” (apenas demonstração); para enviar comandos de verdade, abra `http://127.0.0.1:8765` no Chrome do celular com o `app.py` rodando no Termux. Se o deploy falhar, confira no painel do Vercel se o Framework Preset está como “Other” e o Output Directory como `public` — o `vercel.json` já define isso.
+
 ## Estrutura
-- `app.py`: servidor local e ponte ADB.
-- `static/index.html`: interface do controle.
-- `static/fundo-zdp.png`: imagem de fundo temática.
+- `app.py`: servidor local e ponte ADB (uso no Termux).
+- `public/index.html`: interface do controle (usada também no Vercel).
+- `public/fundo-zdp.png`: imagem de fundo temática.
+- `vercel.json`: configuração do deploy estático no Vercel.

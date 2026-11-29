@@ -128,6 +128,7 @@ url('/fundo-zdp.png') center 15%/cover no-repeat;z-index:0}
 <script>
 const $=id=>document.getElementById(id);
 let CONFIG_IP='192.168.3.10'; // IP fixo (sincronizado com /api/config)
+const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
 async function post(url,data){try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json()}catch(e){return {ok:false,message:'Servidor não está rodando no Termux.'}}}
 async function key(k){let r=await post('/api/key',{key:k});if(!r.ok)toast(r.message||'Falha no comando')}
@@ -248,12 +249,18 @@ async function init(){
   try{let c=await fetch('/api/config').then(x=>x.json());if(c.ip)CONFIG_IP=c.ip}catch(e){}
   $('ip').value=CONFIG_IP;
   await checkStatus();
-  if(!$('dot').classList.contains('on')){
-    let r=await connectTo(CONFIG_IP,true);
-    toast(r.ok?`Conectado ao Fire TV • ${CONFIG_IP}`:`Fire TV não respondeu em ${CONFIG_IP}. Use ⚙ ou 📋 para tentar de novo.`);
+  if(LOCAL){
+    if(!$('dot').classList.contains('on')){
+      let r=await connectTo(CONFIG_IP,true);
+      toast(r.ok?`Conectado ao Fire TV • ${CONFIG_IP}`:`Fire TV não respondeu em ${CONFIG_IP}. Use ⚙ ou 📋 para tentar de novo.`);
+    }
+  }else{
+    $('status').textContent='Modo site • interface do controle';
+    $('iplabel').textContent='Para comandar a TV, use o servidor local no Termux';
+    setTimeout(()=>toast('Abra http://127.0.0.1:8765 no celular para controlar a TV'),1200);
   }
 }
-init();setInterval(checkStatus,5000);
+init();if(LOCAL)setInterval(checkStatus,5000);
 </script>
 </body>
 </html>

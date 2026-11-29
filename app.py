@@ -164,10 +164,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"connected": ok and "device" in out, "device": DEVICE, "message": out or ("Conectado" if ok else "Desconectado")})
             return
         if path == "/" or path == "/index.html":
-            self.serve_file("static/index.html", "text/html; charset=utf-8")
+            self.serve_file("public/index.html", "text/html; charset=utf-8")
             return
         if path == "/fundo-zdp.png":
-            self.serve_file("static/fundo-zdp.png", "image/png")
+            self.serve_file("public/fundo-zdp.png", "image/png")
             return
         self.send_error(404)
 
